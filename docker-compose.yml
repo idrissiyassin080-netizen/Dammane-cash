@@ -1,0 +1,44 @@
+
+services:
+  # خدمة التطبيق (Laravel)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: daman-link-app
+    container_name: daman-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+      - ./docker/certs:/var/www/docker/certs
+    networks:
+      - daman-network
+
+    
+  # 2. خدمة Nginx (البوابة)
+  nginx:
+    image: nginx:stable-alpine
+    container_name: daman-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80" 
+    volumes:
+      - .:/var/www
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - daman-network
+    depends_on:
+      - app
+
+
+
+
+
+
+
+networks:
+  daman-network:
+    driver: bridge
+
+ 
